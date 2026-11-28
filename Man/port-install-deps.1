@@ -4,7 +4,7 @@
 \" auto-man2man (used in generating subcommand lists) depends on this section
 .SH NAME
 .PP
-port-install-deps \- Basic description here
+
 
 \" Convention:
 \" Underline anything that is typed verbatim - commands, etc.
@@ -12,13 +12,14 @@ port-install-deps \- Basic description here
 .PP
 .nf 
 .na
-port-install-deps all|build|run
+port-install-deps [--keep] [all|build|run [build|run]]
 .ad
 .fi
 
 .SH ARGUMENTS
 .nf
 .na
+--keep  Install permanently rather than as dependencies
 all, build, or run (prefix to supported -depends-list make targets)
 .ad
 .fi
@@ -33,6 +34,10 @@ for the port in the current working directory using
 and attempts to install all listed dependencies using pkg.
 This significantly reduces the time required for a build
 in the event that not all dependencies are already installed.
+
+If --keep is specified, the packages are installed permanently.
+Otherwise, they are installed with pkg install --automatic, so
+they will be removed by pkg autoremove.
 
 .SH RETURN VALUES
 
