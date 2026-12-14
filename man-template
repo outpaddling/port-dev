@@ -1,0 +1,36 @@
+
+##########################################################################
+#   Name:
+#       %%scriptname%% - 
+#
+#   Section:
+#       1
+#
+#   Synopsis:
+#       %%scriptname%%
+#       
+#   Description:
+#       The
+#       .B %%scriptname%%
+#       command
+#       
+#   Arguments:
+#       
+#   Returns:
+#       0 on success, non-zero error codes otherwise.
+#
+#   Examples:
+#       %%scriptname%%
+#
+#   Files:
+#
+#   Environment:
+#
+#   See also:
+#       port-dev(1)
+#
+#   History:
+#   Date        Name        Modification
+#   yyyy-mm-dd  Jason Bacon Add man page template
+##########################################################################
+

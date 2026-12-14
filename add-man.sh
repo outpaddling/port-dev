@@ -1,0 +1,47 @@
+#!/bin/sh -e
+
+today=$(date +%Y-%m-%d)
+echo $today
+
+git pull
+
+for script in Scripts/*; do
+    # Don't generate man pages for symlinks
+    if [ ! -L $script ] && ! fgrep -q 'Add man page template' $script; then
+	printf "Next up: $script\n"
+	printf "Edit another script? [y]/n "
+	read again
+	if [ 0$again = 0n ]; then
+	    exit
+	fi
+
+	base=$(basename $script)
+	sed -e "s|yyyy-mm-dd|$today|g" \
+	    -e "s|%%scriptname%%|$base|g" \
+	    man-template > man-template.today
+	sed -e '1r man-template.today' $script > temp
+	rm -f man-template.today
+	mv temp $script
+	action=e
+	while [ $action = e ]; do
+	    ape $script
+	    auto-script2man $script
+	    action=x
+	    while [ 0"$action" != 0e ] && [ 0"$action" != 0i ] && [ 0"$action" != 0q ]; do
+		printf "E)dit again  I)nstall  Q)uit\n"
+		read action
+	    done
+	    case $action in
+	    i)
+		mv Temp-man/$base.1 Man
+		git add Man/$base.1
+		git status
+		;;
+	    
+	    q)
+		exit
+		;;
+	    esac
+	done
+    fi
+done

@@ -1,25 +1,49 @@
 #!/bin/sh -e
 
 ##########################################################################
+#   Name:
+#       port-check - Build-test a port
+#
+#   Section:
+#       1
+#
 #   Synopsis:
-#       port-check
+#       port-check [category/port]
 #       
 #   Description:
+#       The
 #       .B port-check
-#       runs portlint(1) in the current working directory, and then
-#       cleans, rebuilds, and reinstalls the port for testing.
+#       command runs portlint(1) and then
+#       cleans, rebuilds, and reinstalls a port.
 #       It sets DEVELOPER=yes in /etc/make.conf if it is not already
 #       set, to ensure that stage QA measures are run.
 #       
 #   Arguments:
-#       None
+#       category/port   Optional port, otherwise current directory is used
 #       
 #   Returns:
-#       0 on success, non-zero error codes otherwise
+#       0 on success, non-zero error codes otherwise.
+#
+#   Examples:
+#       port-check wip/port-dev
+#
+#   Files:
+#       /etc/make.conf
+#
+#   Environment:
+#       PORTSDIR
 #
 #   See also:
-#       port-create(1), port-diff(1), port-mkpatch(1), port-patch-edit(1)
-#       port-remake(1), port-reinstall(1), port-restage(1)
+#       port-dev(1), port-commit(1), port-create(1),
+#       port-diff(1), port-grep(1), port-install-deps(1), port-list(1),
+#       port-mfh(1), port-mkpatch(1), port-patch-edit(1),
+#       port-poudriere-setup(1), port-poudriere-test(1),
+#       port-poudriere-update(1), port-push-commits(1), port-reinstall(1),
+#       port-remake(1), port-restage(1), port-show-dependents(1), port-which(1)
+#
+#   History:
+#   Date        Name        Modification
+#   2026-12-14  Jason Bacon Add man page template
 ##########################################################################
 
 usage()
