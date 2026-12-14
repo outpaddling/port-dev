@@ -56,6 +56,8 @@ else
 fi
 # Rebuild before deinstall to minimize uninstalled time
 make
-make deinstall
-make install
-make distclean
+make reinstall
+read -p "Clean? y/[n] " clean
+if [ 0$clean = 0y ]; then
+    make clean
+fi
