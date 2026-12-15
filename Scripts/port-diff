@@ -1,24 +1,49 @@
 #!/bin/sh -e
 
 ##########################################################################
+#   Name:
+#       port-diff - Show unified diff between committed port and WIP port
+#
+#   Section:
+#       1
+#
 #   Synopsis:
-#       port-diff [port-name]
+#       port-diff [--keep-patch]
 #       
 #   Description:
+#       The
 #       .B port-diff
-#       runs "diff -ruN" between the committed port and the current working
-#       directory.  The path of the committed port is determined using
-#       CATEGORIES and the directory name of the CWD.
+#       command runs "diff -ruN" between the committed port and the CWD
+#       (current working directory).  The path of the committed port is
+#       determined using CATEGORIES and the directory name of the CWD.
+#
+#       A patch file is generated that will upgrade the committed port
+#       to match the WIP port.  The patch is normally displayed and then
+#       removed, but may be preserved using the --keep-patch flag.
 #       
 #   Arguments:
-#       port-name   Name of port if different from CWD
+#       --keep-patch    Optionally 
 #       
 #   Returns:
-#       0 on success, non-zero error codes otherwise
+#       0 on success, non-zero error codes otherwise.
+#
+#   Examples:
+#       port-diff
+#
+#   Environment:
+#       PORTSDIR
 #
 #   See also:
-#       port-check(1), port-create(1), port-mkpatch(1), port-patch-edit(1)
-#       port-remake(1), port-reinstall(1), port-restage(1)
+#       port-dev(1), port-check(1), port-commit(1), port-create(1),
+#       port-grep(1), port-install-deps(1), port-list(1),
+#       port-mfh(1), port-mkpatch(1), port-patch-edit(1),
+#       port-poudriere-setup(1), port-poudriere-test(1),
+#       port-poudriere-update(1), port-push-commits(1), port-reinstall(1),
+#       port-remake(1), port-restage(1), port-show-dependents(1), port-which(1)
+#
+#   History:
+#   Date        Name        Modification
+#   2026-12-15  Jason Bacon Add man page template
 ##########################################################################
 
 usage()

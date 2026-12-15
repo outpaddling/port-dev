@@ -1,12 +1,19 @@
 #!/bin/sh -e
 
 ##########################################################################
+#   Name:
+#       port-create - Create a new port from a template
+#
+#   Section:
+#       1
+#
 #   Synopsis:
 #       port-create port-name category maintainer
 #       
 #   Description:
+#       The
 #       .B port-create
-#       Generates a skeletal new FreeBSD port under the current
+#       command generates a skeletal new FreeBSD port under the current
 #       working directory (which should normally be $PORTSDIR/wip).
 #       It is a simple time-saving tool to reduce typing.
 #       The next step is usually to run wip-edit(1) within the
@@ -18,14 +25,22 @@
 #       maintainer  Email address of the port maintainer
 #       
 #   Returns:
-#       0 on success, non-zero error codes otherwise
+#       0 on success, non-zero error codes otherwise.
 #
 #   Examples:
 #       port-create fastq-trim biology jwb@FreeBSD.org
 #
 #   See also:
-#       port-check(1), port-diff(1), port-mkpatch(1), port-patch-edit(1)
-#       port-remake(1), port-reinstall(1), port-restage(1)
+#       port-dev(1), port-check(1), port-commit(1),
+#       port-diff(1), port-grep(1), port-install-deps(1), port-list(1),
+#       port-mfh(1), port-mkpatch(1), port-patch-edit(1),
+#       port-poudriere-setup(1), port-poudriere-test(1),
+#       port-poudriere-update(1), port-push-commits(1), port-reinstall(1),
+#       port-remake(1), port-restage(1), port-show-dependents(1), port-which(1)
+#
+#   History:
+#   Date        Name        Modification
+#   2026-12-15  Jason Bacon Add man page template
 ##########################################################################
 
 usage()
