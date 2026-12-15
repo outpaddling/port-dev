@@ -121,6 +121,35 @@ commit=$2
 : ${PORTSDIR:=/usr/ports}
 cd $PORTSDIR
 
+more << EOM
+
+WARNING: Regressions in a quarterly branch are UNACCEPTABLE.
+The quarterly branches exist for the sole purpose of providing a
+high level of stability that is impossible to achieve in the main
+branch.
+
+Perform an MFH ONLY under the following circumstances:
+
+1.  Committing to quarterly is necessary to fix a serious bug
+    or security issue.
+2.  The update has been tested against all dependencies and
+    dependent ports IN THE QUARTERLY BRANCH.
+
+Additional notes:
+
+1.  Major upgrades to ports in quarterly branches should almost never
+    occur, since they are likely to bring regressions.
+2.  Avoid the need for an MFH in the first place, but not causing
+    regressions in main.  Do not perform 11th-hour major upgrades in
+    main near the end of a quarter.  Do them early in a quarter in
+    order to allow plenty of time for testing before the next
+    quarterly branch occurs.
+3.  DO apply security and bug fixes in main near the end of a quarter,
+    so that the next quarterly branch will have them upon creation
+    and an MFH will not be needed.
+
+EOM
+
 read -p 'Proceed with commit? y/[n] ' proceed
 if [ 0$proceed = 0y ]; then
     printf "Ensuring we're on the $branch branch...\n"
