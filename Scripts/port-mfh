@@ -1,12 +1,85 @@
 #!/bin/sh -e
 
 ##########################################################################
-#   Script description:
-#       Commit a port via git
+#   Name:
+#       port-mfh - Perform a merge-from-head into a quaterly snapshot
+#
+#   Section:
+#       1
+#
+#   Synopsis:
+#       port-mfh quarter commit-hash
 #       
+#   Description:
+#       The
+#       .B port-mfh
+#       command performs a merge-from-head operation, copying a commit
+#       from the main ports branch (HEAD) into a quarterly snapshot.
+#       This is how most commits to quarterly branches occur, following
+#       testing in the main branch.  Direct commits are restricted and rare.
+#
+#       WARNING: Regressions in a quarterly branch are UNACCEPTABLE.
+#       The quarterly branches exist for the sole purpose of providing a
+#       high level of stability that is impossible to achieve in the main
+#       branch.
+#       Perform an MFH ONLY under the following circumstances:
+#
+#       .nf
+#       .na
+#       1.  Committing to quarterly is necessary to fix a serious bug
+#           or security issue.
+#       2.  The update has been tested against all dependencies and
+#           dependent ports IN THE QUARTERLY BRANCH.
+#       .ad
+#       .fi
+#
+#       Additional notes:
+#
+#       .nf
+#       .na
+#       1.  Major upgrades to ports in quarterly branches should almost never
+#           occur, since they are likely to bring regressions.
+#       2.  Avoid the need for an MFH in the first place, but not causing
+#           regressions in main.  Do not perform 11th-hour major upgrades in
+#           main near the end of a quarter.  Do them early in a quarter in
+#           order to allow plenty of time for testing before the next
+#           quarterly branch occurs.
+#       3.  DO apply security and bug fixes in main near the end of a quarter,
+#           so that the next quarterly branch will have them upon creation
+#           and an MFH will not be needed.
+#       .ad
+#       .fi
+#
+#       .B port-mfh
+#       automatically stashes Mk/bsd.local.mk in case there are any
+#       modifications.  Note, however, that modifying Mk/bsd.local.mk
+#       is an obsolete practice that has been replaced by port overlays.
+#
+#       See the committer's guide for more information.
+#       
+#   Arguments:
+#       branch  The branch to which the commit is copied, e.g. 2026Q4
+#       hash    The git commit hash in main containing the desired changes
+#       
+#   Returns:
+#       0 on success, non-zero error codes otherwise.
+#
+#   Examples:
+#       port-mfh 2026Q4 0e084ddc8634c8f8436lsjfldsjf748a7549db80
+#
+#   See also:
+#       The FreeBSD committer's guide,
+#       port-dev(1), port-check(1), port-commit(1), port-create(1),
+#       port-diff(1), port-grep(1), port-install-deps(1),
+#       port-list(1), port-mkpatch(1), port-patch-edit(1),
+#       port-poudriere-setup(1), port-poudriere-test(1),
+#       port-poudriere-update(1), port-push-commits(1), port-reinstall(1),
+#       port-remake(1), port-restage(1), port-show-dependents(1), port-which(1)
+#
 #   History:
 #   Date        Name        Modification
 #   2021-04-12  J Bacon     Begin
+#   2026-12-15  Jason Bacon Add man page template
 ##########################################################################
 
 usage()
@@ -15,7 +88,7 @@ usage()
 
 Usage: $0 quarter commit-hash
 
-Example: $0 2021Q2 0e084ddc8634c8f8436c155ccb2f748a7549db80
+Example: $0 2026Q4 0e084ddc8634c8f8436lsjfldsjf748a7549db80
 
 EOM
     exit 1
