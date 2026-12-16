@@ -36,29 +36,14 @@ EOM
 
 # Man page
 cat << EOM > Man/port-dev.1
-.TH port-dev 8
+.TH port-dev 1
 
 .SH NAME
 .PP
-port-dev - Portable scripts for Unix systems management
+port-dev - Scripts for FreeBSD ports development
 
 \" Convention:
 \" Underline anything that is typed verbatim - commands, etc.
-.SH SYNOPSIS
-.PP
-.nf 
-.na
-port-dev
-.ad
-.fi
-
-.SH ARGUMENTS
-.nf
-.na
-None
-.ad
-.fi
-
 .SH DESCRIPTION
 
 .B Port-dev
