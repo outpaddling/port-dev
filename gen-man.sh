@@ -59,7 +59,11 @@ searching the ports tree, and installing and running poudriere.
 EOM
 
 # auto-man2man is available in wip/auto-dev (FreeBSD ports and pkgsrc)
-auto-man2man Man/*.1 >> Man/port-dev.1
+for file in Man/*; do
+    if [ $file != Man/port-dev.1 ]; then
+	auto-man2man $file >> Man/port-dev.1
+    fi
+done
 
 cat << EOM >> Man/port-dev.1
 .ad
@@ -71,7 +75,7 @@ man Man/port-dev.1
 
 # For github
 for file in Man/*; do
-    if [ $file != Man/port-dev.1 ] && ! echo $file | grep -q "_[gs]et_"; then
+    if [ $file != Man/port-dev.1 ]; then
 	name_line=$(auto-man2man $file)
 	if [ -n "$name_line" ]; then
 	    printf "| ${name_line% - *} | ${name_line#* - } |\n" >> scripts.md
