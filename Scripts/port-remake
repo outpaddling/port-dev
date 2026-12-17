@@ -1,18 +1,31 @@
 #!/bin/sh -e
 
 ##########################################################################
+#   Name:
+#       port-remake - Rebuild and reinstall a port after updating Makefile
+#
+#   Section:
+#       1
+#
 #   Synopsis:
-#       port-remake [--no-commit] [--no-check] [category/port]
+#       port-remake [--no-distclean] [--no-regen] [--no-check] [--no-commit]
+#           [category/port]
 #       
 #   Description:
+#       The
 #       .B port-remake
-#       is used to rebuild and reinstall
-#       the port in the current working directory
-#       following changes.  It optionally removes the distfile(s)
-#       so that the fetch stage is tested, optionally regenerates
+#       command is used to rebuild and reinstall the port in the current
+#       working directory, or the port specified on the command-line,
+#       following changes such as a new version.
+#       It optionally removes the distfile(s)
+#       so that the fetch stage is also tested, regenerates
 #       pkg-plist, allowing the user unlimited chances to make
-#       manual changes, and optionally commits the changes after
+#       manual changes, runs port-check(1), and commits the changes after
 #       a successful build and install.
+#
+#       The user is prompted for each option, unless they specify
+#       one or more of the options --no-distclean, --no-regen, --no-check,
+#       or --no-commit on the command-line.
 #       
 #   Arguments:
 #       --no-commit     Don't prompt for or run commit
@@ -20,16 +33,27 @@
 #       category/port   Alternative to CWD
 #       
 #   Returns:
-#       0 on success, non-zero error codes otherwise
+#       0 on success, non-zero error codes otherwise.
+#
+#   Examples:
+#       port-remake wip/fastq-trim
 #
 #   See also:
-#       port-check(1), port-create(1), port-diff(1), port-mkpatch(1),
-#       port-patch-edit(1), port-reinstall(1), port-restage(1)
+#       port-dev(1), port-check(1), port-commit(1), port-create(1),
+#       port-diff(1), port-grep(1), port-install-deps(1),
+#       port-list(1), port-mfh(1), port-patch-edit(1),
+#       port-poudriere-pkg(1), port-poudriere-setup(1),
+#       port-poudriere-test(1), port-poudriere-update(1), port-push-commits(1),
+#       port-reinstall(1), port-restage(1), port-show-dependents(1), port-which(1)
+#
+#   History:
+#   Date        Name        Modification
+#   2026-12-17  Jason Bacon Add man page template
 ##########################################################################
 
 usage()
 {
-    printf "Usage: $0 [--no-commit] [--no-check] [category/port]\n"
+    printf "Usage: $0 [--no-distclean] [--no-check] [--no-commit] [category/port]\n"
     exit 64     # sysexits(3) EX_USAGE
 }
 
@@ -57,6 +81,10 @@ while echo $1 | grep -q '^-'; do
 	no_commit=1
     elif [ 0$1 = 0--no-check ]; then
 	no_check=1
+    elif [ 0$1 = 0--no-distclean ]; then
+	no_distclean=1
+    elif [ 0$1 = 0--no-regen]; then
+	no_regen=1
     fi
     shift
 done
@@ -78,9 +106,13 @@ esac
 
 pwd
 
-printf "Remove distfile[s]? y/[n] "
-read remove
-if [ 0$remove = 0y ]; then
+if [ -z "$no_distclean" ]; then
+    distclean=y
+else
+    printf "Remove distfile[s]? y/[n] "
+    read distclean
+fi
+if [ 0$distclean = 0y ]; then
     make distclean
 else
     make clean
@@ -94,33 +126,35 @@ fi
 
 env BATCH=1 make depends
 
-if [ -e pkg-plist ]; then
-    printf "Regenerate plist? y/[n] "
-    read regen
-    if [ 0$regen = 0y ]; then
-	make clean stage
-	make makeplist > pkg-plist.new
-	$EDITOR pkg-plist.new
-	printf "Diff:\n"
-	if ! diff -u pkg-plist pkg-plist.new; then
-	    while [ 0$new_plist != 0i ]; do
-		printf "(i)nstall new plist (e)dit (a)bort "
-		read new_plist
-		if [ 0$new_plist = 0i ]; then
-		    mv -f pkg-plist.new pkg-plist
-		elif [ 0$new_plist = 0e ]; then
-		    $EDITOR pkg-plist.new
-		    diff -u pkg-plist pkg-plist.new || true
-		elif [ 0$new_plist = 0a ]; then
-		    exit 0
-		else
-		    printf "Invalid selection.\n"
-		fi
-	    done
-	    make clean
-	else
-	    printf "No changes to pkg-plist.\n"
-	    rm -f pkg-plist.new
+if [ -z "$no_regen" ]; then
+    if [ -e pkg-plist ]; then
+	printf "Regenerate plist? y/[n] "
+	read regen
+	if [ 0$regen = 0y ]; then
+	    make clean stage
+	    make makeplist > pkg-plist.new
+	    $EDITOR pkg-plist.new
+	    printf "Diff:\n"
+	    if ! diff -u pkg-plist pkg-plist.new; then
+		while [ 0$new_plist != 0i ]; do
+		    printf "(i)nstall new plist (e)dit (a)bort "
+		    read new_plist
+		    if [ 0$new_plist = 0i ]; then
+			mv -f pkg-plist.new pkg-plist
+		    elif [ 0$new_plist = 0e ]; then
+			$EDITOR pkg-plist.new
+			diff -u pkg-plist pkg-plist.new || true
+		    elif [ 0$new_plist = 0a ]; then
+			exit 0
+		    else
+			printf "Invalid selection.\n"
+		    fi
+		done
+		make clean
+	    else
+		printf "No changes to pkg-plist.\n"
+		rm -f pkg-plist.new
+	    fi
 	fi
     fi
 fi

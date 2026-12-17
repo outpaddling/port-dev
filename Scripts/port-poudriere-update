@@ -1,5 +1,50 @@
 #!/bin/sh -e
 
+##########################################################################
+#   Name:
+#       port-poudriere-update - Update all poudriere components
+#
+#   Section:
+#       1
+#
+#   Synopsis:
+#       port-poudriere-update
+#       
+#   Description:
+#       The
+#       .B port-poudriere-update
+#       command updates the poudriere ports tree and the base system of
+#       all poudriere jails.  FreeBSD jails should not be newer than
+#       the host system, due to the possibility of KBI differences,
+#       so the user is first asked to confirm that the host system
+#       is fully up-to-date.
+#       
+#   Arguments:
+#       None
+#       
+#   Returns:
+#       0 on success, non-zero error codes otherwise.
+#
+#   Examples:
+#       port-poudriere-update
+#
+#   Environment:
+#       POUDRIERE_PORTS
+#
+#   See also:
+#       poudriere(8), 
+#       port-dev(1), port-check(1), port-commit(1), port-create(1),
+#       port-diff(1), port-grep(1), port-install-deps(1),
+#       port-list(1), port-mfh(1), port-patch-edit(1),
+#       port-poudriere-pkg(1), port-poudriere-setup(1),
+#       port-poudriere-test(1), port-push-commits(1), port-reinstall(1),
+#       port-remake(1), port-restage(1), port-show-dependents(1), port-which(1)
+#
+#   History:
+#   Date        Name        Modification
+#   2026-12-17  Jason Bacon Add man page template
+##########################################################################
+
 cat << EOM
 
 Note: Jails cannot be newer than the host system.
@@ -19,20 +64,21 @@ if [ 0$up2date = 0y ]; then
 
     # bsd.local.mk has been moved to bsd.local.mk.sample.
     # If ports tree is out of date, it may still be tracked.
-    stash_file=Mk/bsd.local.mk
-    if git ls-files --error-unmatch $stash_file > /dev/null 2>&1 \
-	&& ! git diff --quiet $stash_file; then
-	stash=1
-    fi
-    if [ 0$stash = 01 ]; then
-	printf "Stashing $stash_file...\n"
-	git stash push $stash_file || true
-    fi
-    poudriere ports -u
-    if [ 0$stash = 01 ]; then
-	printf "Unstashing...\n"
-	git stash pop || true   # Returns non-zero if nothing stashed
-    fi
+    for stash_file in Mk/bsd.local.mk; do
+	if git ls-files --error-unmatch $stash_file > /dev/null 2>&1 \
+	    && ! git diff --quiet $stash_file; then
+	    stash=1
+	fi
+	if [ 0$stash = 01 ]; then
+	    printf "Stashing $stash_file...\n"
+	    git stash push $stash_file || true
+	fi
+	poudriere ports -u
+	if [ 0$stash = 01 ]; then
+	    printf "Unstashing...\n"
+	    git stash pop || true   # Returns non-zero if nothing stashed
+	fi
+    done
 else
     # Terminate caller (e.g. wip-poudriere-test) if user selects poudriere
     # update and says system is out of date

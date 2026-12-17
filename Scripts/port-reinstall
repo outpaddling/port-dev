@@ -1,28 +1,55 @@
 #!/bin/sh -e
 
 ##########################################################################
+#   Name:
+#       port-reinstall - Clean, build, remove and reinstall a port
+#
+#   Section:
+#       1
+#
 #   Synopsis:
 #       port-reinstall [category/port]
 #       
 #   Description:
+#       The
 #       .B port-reinstall
-#       cleans, removes, and reinstalls the port in the current working
-#       directory, or the one named by category/port under $PORTSDIR,
-#       which defaults to /usr/ports.
+#       command cleans, builds, removes, and reinstalls a port in
+#       the current working directory, or the one named on the command-line.
+#       Operations are performed in exactly the order stated above, to
+#       minimize the amount of time that the port is not installed.
+#
+#       Caution: A few ports with flawed build systems may not build
+#       properly while installed, as the build system may pick up
+#       installed components before those in the source tree.
+#
+#       If category/port is specified on the command-line, then
+#       $PORTSDIR/category/port is reinstalled.  Otherwise, the port in
+#       the current working directory is reinstalled.
 #       
 #   Arguments:
 #       category/port   Alternative to the CWD
 #       
 #   Returns:
-#       0 on success, non-zero error codes otherwise
+#       0 on success, non-zero error codes otherwise.
 #
 #   Examples:
 #       cd /usr/ports/biology/biolibc && port-reinstall
 #       port-reinstall biology/biolibc
 #
+#   Environment:
+#       PORTSDIR
+#
 #   See also:
-#       port-check(1), port-create(1), port-diff(1), port-mkpatch(1),
-#       port-patch-edit(1), port-remake(1), port-restage(1)
+#       port-dev(1), port-check(1), port-commit(1), port-create(1),
+#       port-diff(1), port-grep(1), port-install-deps(1),
+#       port-list(1), port-mfh(1), port-patch-edit(1),
+#       port-poudriere-pkg(1), port-poudriere-setup(1),
+#       port-poudriere-test(1), port-poudriere-update(1), port-push-commits(1),
+#       port-remake(1), port-restage(1), port-show-dependents(1), port-which(1)
+#
+#   History:
+#   Date        Name        Modification
+#   2026-12-17  Jason Bacon Add man page template
 ##########################################################################
 
 usage()
@@ -35,6 +62,9 @@ usage()
 ##########################################################################
 #   Main
 ##########################################################################
+
+# FIXME: Add option to deinstall before build
+# FIXME: Support multiple ports
 
 if [ $# -gt 1 ]; then
     usage
