@@ -1,12 +1,54 @@
 #!/bin/sh -e
 
 ##########################################################################
-#   Description:
-#       List all dependents of a port/package
+#   Name:
+#       port-show-dependents - List ports that depend on the specified port[s]
+#
+#   Section:
+#       1
+#
+#   Synopsis:
+#       port-show-dependents category/port [category/port ...]
 #       
+#   Description:
+#       The
+#       .B port-show-dependents
+#       command searches the ports tree for dependent ports, i.e. ports
+#       that depend on the dependencies specified on the command-line.
+#
+#       The main purpose of this script is to identify ports that need to
+#       be tested against an update to one of their dependencies.  E.g.,
+#       If a library such as devel/libxtend is upgraded, we need to build-test
+#       all dependent ports (ports for which libxtend is a dependency).
+#       The
+#       .B
+#       port-show-dependents command will list the dependents for us.
+#
+#       Caution: As currently implemented, this script only lists direct
+#       dependents.  I.e., it does not recursively list dependends of
+#       dependents, etc.
+#       
+#   Arguments:
+#       category/port   Dependency port (i.e. port that dependents require)
+#       
+#   Returns:
+#       0 on success, non-zero error codes otherwise.
+#
+#   Examples:
+#       port-show-dependents devel/libxtend
+#
+#   See also:
+#       port-dev(1), port-check(1), port-commit(1), port-create(1),
+#       port-diff(1), port-grep(1), port-install-deps(1),
+#       port-list(1), port-mfh(1), port-patch-edit(1),
+#       port-poudriere-pkg(1), port-poudriere-setup(1),
+#       port-poudriere-test(1), port-poudriere-update(1), port-push-commits(1),
+#       port-reinstall(1), port-remake(1), port-restage(1), port-which(1)
+#
 #   History:
 #   Date        Name        Modification
 #   2021-12-14  ,,,         Begin
+#   2026-12-18  Jason Bacon Add man page template
 ##########################################################################
 
 usage()

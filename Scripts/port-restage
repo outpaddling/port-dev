@@ -1,25 +1,60 @@
 #!/bin/sh -e
 
 ##########################################################################
+#   Name:
+#       port-restage - Minimal rebuild and reinstall following patches
+#
+#   Section:
+#       1
+#
 #   Synopsis:
 #       port-restage
 #       
 #   Description:
+#       The
 #       .B port-restage
-#       reruns the stage and install phases of the port in the current
-#       working directory, without running any prior stages such as
-#       fetch, patch, build, etc.  It is meant for quickly testing fixes to
-#       the stage and install targets or pkg-plist.
+#       command removes the .build_done and .stage_done tags from ./work
+#       so that the build, stage, and install stages will run
+#       again.  It then runs "make reinstall" to rebuild and reinstall the port.
+#       This is meant for use following port-patch-edit(1), to quickly test
+#       patches applied under the work directory without rebuilding everything.
+#
+#       Unlike port-check(1), port-reinstall(1), or port-remake(1), the
+#       work directory is not removed beforehand, so this *should* result
+#       in recompiling only the patched files, and should take a small
+#       fraction of the time required to rebuild everything.  For complex
+#       ports such as lang/llvm, this can save hours.
+#
+#       Caution: This relies on a correct upstream build system detecting
+#       changes to the source code and rebuilding only what it necessary.
+#       This is how make(1) and similar tools are supposed to work, but
+#       not all upstream build systems are correct, so rebuilding everything
+#       will sometimes be necessary.
 #       
 #   Arguments:
 #       None
 #       
 #   Returns:
-#       0 on success, non-zero error codes otherwise
+#       0 on success, non-zero error codes otherwise.
+#
+#   Examples:
+#       cd /usr/ports/wip/libxtend
+#       make clean reinstall
+#       * Perform run tests and discover a bug in a time function
+#       port-patch-edit work/libxtend-0.2.1-32-gd4181a3/time.c
+#       port-restage
 #
 #   See also:
-#       port-check(1), port-create(1), port-diff(1), port-mkpatch(1),
-#       port-patch-edit(1), port-reinstall(1), port-remake(1)
+#       port-dev(1), port-check(1), port-commit(1), port-create(1),
+#       port-diff(1), port-grep(1), port-install-deps(1),
+#       port-list(1), port-mfh(1), port-patch-edit(1),
+#       port-poudriere-pkg(1), port-poudriere-setup(1),
+#       port-poudriere-test(1), port-poudriere-update(1), port-push-commits(1),
+#       port-reinstall(1), port-remake(1), port-show-dependents(1), port-which(1)
+#
+#   History:
+#   Date        Name        Modification
+#   2026-12-18  Jason Bacon Add man page template
 ##########################################################################
 
 usage()
@@ -38,5 +73,5 @@ if [ $# != 0 ]; then
 fi
 
 rm -rf work/.build_done* work/.stage_done* work/.PLIST.mktmp work/stage
-make deinstall reinstall
+make reinstall
 

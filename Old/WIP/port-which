@@ -1,0 +1,74 @@
+#!/bin/csh -e
+
+##########################################################################
+#   Name:
+#       port-which - Search pkg-plists for an installed file
+#
+#   Section:
+#       1
+#
+#   Synopsis:
+#       port-which path
+#       
+#   Description:
+#       The
+#       .B port-which
+#       command searches all pkg-list files in the ports tree for
+#       the path specied on the command-line.
+#
+#       Caution: Many ports do not have a pkg-plist file, because they
+#       use auto-generated plists.  See pkg-provides(8) for an alternative
+#       way to identify which port installs a given file.
+#       
+#   Arguments:
+#       
+#   Returns:
+#       0 on success, non-zero error codes otherwise.
+#
+#   Examples:
+#       port-which
+#
+#   Files:
+#
+#   Environment:
+#
+#   See also:
+#       port-dev(1)
+#
+#   History:
+#   Date        Name        Modification
+#   2026-12-18  Jason Bacon Add man page templa
+##########################################################################
+
+
+if ( $#argv > 2 ) then
+endif
+
+cd /usr/ports
+switch($#argv)
+case    2:
+    set dirs = $1
+    set filename = $2
+    breaksw
+case    1:
+    set dirs = [a-z]*
+    set filename = $1
+    breaksw
+default:
+    echo "Usage: $0 [category] <filename>"
+    exit 1
+endsw
+
+foreach dir ($dirs)
+    if ( -e $dir/Makefile && ($dir != "Templates") ) then
+	echo "Searching $dir..."
+	cd $dir
+	foreach plist (*/pkg-plist)
+	    grep -wl ${filename}$ $plist
+	    if ( $status == 0 ) then
+		grep ${filename}$ $plist
+	    endif
+	end
+	cd ..
+    endif
+end
