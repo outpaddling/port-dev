@@ -84,6 +84,43 @@ if ! echo $port | fgrep -q /; then
     usage
 fi
 
+cat << EOM
+
+				**** IMPORTANT ****
+
+Fully read the committer's guide before committing to the FreeBSD ports tree.
+
+Some key points that are sometimes overlooked, causing pain for many users
+and other developers:
+
+1.  All ports must be tested under poudriere on the OLDEST supported releases
+    before being committed.  E.g., if the currently supported releases are
+    14.4, 14.5, and 15.1, then ports must be poudriere-tested on 14.4 and
+    15.1.  These are the releases used to build official binary packages.
+    
+2.  If the port installs a kernel module, then it must be tested on ALL
+    releases.  FreeBSD does not guarantee KBI compatibility across minor
+    releases, so binary packages for kernel modules are build separately
+    for all releases.
+
+3.  All dependent ports must also be poudriere-tested following changes.
+    E.g., which upgrading a port that installs libraries, test all ports
+    that list the upgraded port in LIB_DEPENDS.
+
+4.  When upgrading co-dependent ports, DO NOT PUSH CHANGES FOLLOWING
+    EVERY COMMIT.  Instead, perform all the commits without pushing, then
+    push all the changes together.  The package builders may take a snapshot
+    of the ports tree at any moment, and if they do so between codependent
+    commits, they will encounter incompatible versions causing build failures.
+
+EOM
+
+printf "Proceed with commit? y/[n] "
+read proceed
+if [ 0"$proceed" != 0y ]; then
+    exit
+fi
+
 : ${PORTSDIR:=/usr/ports}
 cd $PORTSDIR
 
